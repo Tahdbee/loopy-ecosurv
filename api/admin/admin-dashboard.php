@@ -42,7 +42,7 @@ function sr_head(string $title): void
     <title><?= e($title) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/tailwind.css">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/staff-review.css")) ?>">
 </head>
