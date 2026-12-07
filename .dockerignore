@@ -6,4 +6,5 @@
 README.md
 SECURITY-REVIEW.md
 vendor/
+node_modules/
 private_uploads/
