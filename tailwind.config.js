@@ -1,5 +1,9 @@
 module.exports = {
-  content: ["./api/**/*.php"],
+  content: [
+    "./*.{php,html,js}",
+    "./api/**/*.{php,html,js}",
+    "./public/**/*.{php,html,js}"
+  ],
   theme: {
     extend: {},
   },

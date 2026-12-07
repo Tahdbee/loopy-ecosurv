@@ -1,4 +1,5 @@
 <?php
+
 require_once "includes/config.php";
 ensure_admin_role_schema($conn);
 if (is_logged_in()) {
