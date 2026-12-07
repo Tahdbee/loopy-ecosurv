@@ -164,7 +164,7 @@ $unreadNotifications = (int)($notifCount->get_result()->fetch_assoc()["total"] ?
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Seller Dashboard | LOOPLY</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= e(asset_url("assets/css/tailwind.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
 </head>
 <body class="bg-slate-50">
@@ -221,7 +221,7 @@ $unreadNotifications = (int)($notifCount->get_result()->fetch_assoc()["total"] ?
                     <?php else: ?>
                         <div class="space-x-2">
                             <a href="edit_product.php?id=<?= (int)$p["id"] ?>" class="text-orange-600 text-sm">Edit</a>
-                            <form method="post" class="inline" onsubmit="return confirm(<?= e(json_encode("Are you sure you want to delete \"" . $p["name"] . "\"?", JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP)) ?>);"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="delete" value="<?= (int)$p["id"] ?>"><button type="submit" class="text-red-600 text-sm">Delete</button></form>
+                            <form method="post" class="inline" data-confirm-delete="<?= e('Are you sure you want to delete "' . $p["name"] . '"?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="delete" value="<?= (int)$p["id"] ?>"><button type="submit" class="text-red-600 text-sm">Delete</button></form>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -304,6 +304,13 @@ $unreadNotifications = (int)($notifCount->get_result()->fetch_assoc()["total"] ?
         </table>
     </div>
 </main>
+<script nonce="<?= e($cspNonce) ?>">
+document.querySelectorAll("form[data-confirm-delete]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+        if (!window.confirm(form.dataset.confirmDelete)) event.preventDefault();
+    });
+});
+</script>
 <?php include "includes/footer.php"; ?>
 </body>
 </html>

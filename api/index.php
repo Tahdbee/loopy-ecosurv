@@ -36,7 +36,7 @@ $products = $stmt->get_result();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketplace | LOOPLY</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= e(asset_url("assets/css/tailwind.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -109,7 +109,7 @@ $products = $stmt->get_result();
             <div id="landingProductGrid" class="landing-product-grid">
                 <?php $productIndex = 0; ?>
                 <?php while ($row = $products->fetch_assoc()): ?>
-                    <article class="product-card landing-product-card scroll-reveal" style="--reveal-delay: <?= ($productIndex % 4) * 70 ?>ms">
+                    <article class="product-card landing-product-card scroll-reveal landing-reveal-delay-<?= $productIndex % 4 ?>">
                         <a class="landing-product-image" href="product_detail.php?id=<?= (int)$row["id"] ?>" aria-label="View <?= e($row["name"]) ?>">
                             <img src="<?= e(asset_url($row["image1"])) ?>" alt="<?= e($row["name"]) ?>" loading="lazy">
                             <span class="landing-product-category"><?= e($row["category"]) ?></span>
@@ -137,7 +137,7 @@ $products = $stmt->get_result();
         <?php endif; ?>
     </section>
 </main>
-<script>
+<script nonce="<?= e($cspNonce) ?>">
 document.documentElement.classList.add("has-scroll-reveal");
 
 const productGrid = document.getElementById("landingProductGrid");

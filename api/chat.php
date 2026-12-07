@@ -54,7 +54,7 @@ if ($validConversation) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat with <?= e($partnerName ?: "seller") ?> | LOOPLY</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= e(asset_url("assets/css/tailwind.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -149,13 +149,17 @@ if ($validConversation) {
                 <div class="chat-context-decoration" aria-hidden="true">Good finds,<br>better connections.</div>
             </aside>
         </section>
-        <script>
+        <script nonce="<?= e($cspNonce) ?>">
         const chatThread = document.getElementById("chat-thread");
         chatThread.scrollTop = chatThread.scrollHeight;
         const chatComposer = document.querySelector(".chat-composer textarea");
         chatComposer.addEventListener("input", () => {
-            chatComposer.style.height = "auto";
-            chatComposer.style.height = `${Math.min(chatComposer.scrollHeight, 140)}px`;
+            chatComposer.rows = 1;
+            const styles = getComputedStyle(chatComposer);
+            const minHeight = parseFloat(styles.minHeight);
+            const lineHeight = parseFloat(styles.lineHeight);
+            const additionalRows = Math.ceil(Math.max(0, chatComposer.scrollHeight - minHeight) / lineHeight);
+            chatComposer.rows = Math.min(7, 1 + additionalRows);
         });
         chatComposer.addEventListener("keydown", (event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {

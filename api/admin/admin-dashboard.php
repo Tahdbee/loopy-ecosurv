@@ -42,7 +42,7 @@ function sr_head(string $title): void
     <title><?= e($title) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= e(asset_url("assets/css/tailwind.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/staff-review.css")) ?>">
 </head>
@@ -52,7 +52,7 @@ function sr_head(string $title): void
 function sr_reports_section(array $reports, array $reasonLabels, string $heading, int $delay = 4): void
 {
     ?>
-    <section id="reports" class="sr-card sr-in" style="--i:<?= $delay ?>;scroll-margin-top:96px">
+    <section id="reports" class="sr-card sr-in sr-delay-<?= $delay ?> sr-scroll-margin">
         <div class="sr-head">
             <div><h2><?= e($heading) ?></h2><div class="sr-sub">The latest 50 reports, with pending reports shown first.</div></div>
             <?php if ($reports): ?>
@@ -155,8 +155,8 @@ function sr_reports_section(array $reports, array $reasonLabels, string $heading
 function sr_notifications_card(array $staffNotifications, int $unread, int $delay = 5): void
 {
     ?>
-    <aside id="notifications" class="sr-card sr-side sr-in" style="--i:<?= $delay ?>">
-        <div class="sr-head" style="margin-bottom:8px">
+    <aside id="notifications" class="sr-card sr-side sr-in sr-delay-<?= $delay ?>">
+        <div class="sr-head sr-head--tight">
             <div><h2>Staff notifications</h2><div class="sr-sub"><?= number_format($unread) ?> unread</div></div>
             <?php if ($unread > 0): ?>
                 <form method="post">
@@ -182,7 +182,7 @@ function sr_notifications_card(array $staffNotifications, int $unread, int $dela
     <?php
 }
 
-function sr_modal_and_scripts(): void
+function sr_modal_and_scripts(string $cspNonce): void
 {
     ?>
     <div class="sr-modal" id="sr-modal" role="dialog" aria-modal="true" aria-labelledby="sr-modal-title">
@@ -195,7 +195,7 @@ function sr_modal_and_scripts(): void
             </div>
         </div>
     </div>
-    <script>
+    <script nonce="<?= e($cspNonce) ?>">
     (function () {
         // Filter tab laporan
         var tabs = document.querySelectorAll(".sr-tab");
@@ -237,7 +237,8 @@ function sr_modal_and_scripts(): void
             title.textContent = form.dataset.confirmTitle || "Are you sure?";
             text.textContent = form.dataset.confirm;
             yes.textContent = form.dataset.confirmLabel || "Confirm";
-            yes.style.background = form.dataset.tone === "danger" ? "var(--sr-danger)" : (form.dataset.tone === "warn" ? "var(--sr-warn)" : "");
+            yes.classList.toggle("sr-confirm-danger", form.dataset.tone === "danger");
+            yes.classList.toggle("sr-confirm-warn", form.dataset.tone === "warn");
             modal.classList.add("open");
             no.focus();
         });
@@ -330,16 +331,16 @@ if ($user["role"] === "reviewer") {
 <body class="sr-body">
 <?php include dirname(__DIR__) . "/includes/navbar.php"; ?>
 <main class="sr-main">
-    <section class="sr-card sr-hero sr-in" style="--i:0">
+    <section class="sr-card sr-hero sr-in sr-delay-0">
         <small>LOOPLY · Trust &amp; Safety</small>
         <h1>Report review</h1>
         <p>Review reports, receive staff notifications, and take moderation actions. Your staff access is limited to this page.</p>
     </section>
 
     <div class="sr-stats">
-        <article class="sr-card sr-stat sr-in" style="--i:1"><div class="sr-stat-icon" style="background:#fff2cf">⏳</div><div><b><?= number_format($pendingReports) ?></b><span class="sr-stat-label">Awaiting review</span></div></article>
-        <article class="sr-card sr-stat sr-in" style="--i:2"><div class="sr-stat-icon" style="background:rgba(255,90,31,.1)">📋</div><div><b><?= number_format($totalReports) ?></b><span class="sr-stat-label">Total reports</span></div></article>
-        <article class="sr-card sr-stat sr-in" style="--i:3"><div class="sr-stat-icon" style="background:#e7e1ff">✅</div><div><b><?= number_format($statusCounts["reviewed"]) ?></b><span class="sr-stat-label">Reviewed</span></div></article>
+        <article class="sr-card sr-stat sr-in sr-delay-1"><div class="sr-stat-icon sr-stat-icon--3">⏳</div><div><b><?= number_format($pendingReports) ?></b><span class="sr-stat-label">Awaiting review</span></div></article>
+        <article class="sr-card sr-stat sr-in sr-delay-2"><div class="sr-stat-icon sr-stat-icon--1">📋</div><div><b><?= number_format($totalReports) ?></b><span class="sr-stat-label">Total reports</span></div></article>
+        <article class="sr-card sr-stat sr-in sr-delay-3"><div class="sr-stat-icon sr-stat-icon--0">✅</div><div><b><?= number_format($statusCounts["reviewed"]) ?></b><span class="sr-stat-label">Reviewed</span></div></article>
     </div>
 
     <?php if ($error): ?><p role="alert" class="sr-alert error"><?= e($error) ?></p><?php endif; ?>
@@ -351,7 +352,7 @@ if ($user["role"] === "reviewer") {
     </div>
 </main>
 <?php include dirname(__DIR__) . "/includes/footer.php"; ?>
-<?php sr_modal_and_scripts(); ?>
+<?php sr_modal_and_scripts($cspNonce); ?>
 </body>
 </html>
 <?php
@@ -872,7 +873,7 @@ sr_head("Admin dashboard | LOOPLY");
 <body class="sr-body">
 <?php include dirname(__DIR__) . "/includes/navbar.php"; ?>
 <main class="sr-main">
-    <section class="sr-pagehead sr-in" style="--i:0">
+    <section class="sr-pagehead sr-in sr-delay-0">
         <div>
             <small>Staff workspace</small>
             <h1>Admin dashboard</h1>
@@ -887,7 +888,7 @@ sr_head("Admin dashboard | LOOPLY");
     <?php if ($error): ?><p role="alert" class="sr-alert error"><?= e($error) ?></p><?php endif; ?>
     <?php if ($notice): ?><p role="status" class="sr-alert ok"><?= e($notice) ?></p><?php endif; ?>
 
-    <section class="sr-stats" aria-label="Website overview" style="margin-top:6px">
+    <section class="sr-stats sr-stats--compact" aria-label="Website overview">
         <?php foreach ([
             ["Users", $counts["users"], "Registered accounts", "👥", "#e7e1ff"],
             ["Listings", $counts["products"], "Products listed", "🛍️", "rgba(255,90,31,.1)"],
@@ -896,8 +897,8 @@ sr_head("Admin dashboard | LOOPLY");
             ["Reviews", $counts["reviews"], "Buyer feedback", "⭐", "#fde8ed"],
             ["Messages", $counts["messages"], "Count only; content stays private", "💬", "#eceff4"],
         ] as $i => [$label, $count, $description, $icon, $iconBg]): ?>
-            <article class="sr-card sr-stat sr-in" style="--i:<?= $i + 2 ?>">
-                <div class="sr-stat-icon" style="background:<?= e($iconBg) ?>"><?= $icon ?></div>
+            <article class="sr-card sr-stat sr-in sr-delay-<?= $i + 2 ?>">
+                <div class="sr-stat-icon sr-stat-icon--<?= (int)$i ?>"><?= $icon ?></div>
                 <div><b><?= number_format((int)$count) ?></b><span class="sr-stat-label"><?= e($label) ?></span><span class="sr-stat-note"><?= e($description) ?></span></div>
             </article>
         <?php endforeach; ?>
@@ -927,7 +928,7 @@ sr_head("Admin dashboard | LOOPLY");
             <form method="post" class="sr-rowform">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="action" value="add_reviewer">
-                <label for="reviewer_email" class="sr-sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Existing account email</label>
+                <label for="reviewer_email" class="sr-sr-only">Existing account email</label>
                 <input id="reviewer_email" name="reviewer_email" type="email" required maxlength="120" placeholder="staff@university.edu" class="sr-input">
                 <button class="sr-btn sr-purple">Grant reviewer access</button>
             </form>
@@ -935,8 +936,8 @@ sr_head("Admin dashboard | LOOPLY");
         <?php if (!$reviewers): ?>
             <div class="sr-empty">There are no accounts with reviewer access.</div>
         <?php else: ?>
-            <div class="sr-scroll" style="margin-top:14px">
-                <table class="sr-table" style="min-width:600px">
+            <div class="sr-scroll sr-scroll--spaced">
+                <table class="sr-table sr-table--600">
                     <thead><tr><th>Reviewer</th><th>Email</th><th>Access</th></tr></thead>
                     <tbody>
                     <?php foreach ($reviewers as $reviewer): ?>
@@ -965,28 +966,28 @@ sr_head("Admin dashboard | LOOPLY");
 
     </div>
     <div class="sr-panel" data-panel="documents">
-    <section id="documents" class="sr-two" style="scroll-margin-top:96px">
+    <section id="documents" class="sr-two sr-scroll-margin">
         <div class="sr-card">
             <h2>Upload and extract a PDF</h2>
             <p class="sr-sub">PDFs are stored privately for staff. Text-based PDFs can be converted to an Excel workbook; scanned PDFs require OCR.</p>
-            <form method="post" enctype="multipart/form-data" style="margin-top:16px;display:grid;gap:12px">
+            <form method="post" enctype="multipart/form-data" class="sr-document-upload-form">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <input type="hidden" name="action" value="upload_pdf">
-                <label for="pdf_file" class="sr-label" style="margin:0">PDF file (4 MB max)</label>
+                <label for="pdf_file" class="sr-label sr-label--inline">PDF file (4 MB max)</label>
                 <input id="pdf_file" name="pdf_file" type="file" accept="application/pdf,.pdf" required class="sr-input">
                 <button class="sr-btn sr-save">Upload PDF and download extracted Excel</button>
             </form>
-            <p class="sr-hint" style="margin-top:12px">Extraction exports PDF text lines into spreadsheet rows. It does not perform OCR or infer table structure from images.</p>
+            <p class="sr-hint sr-hint--spaced">Extraction exports PDF text lines into spreadsheet rows. It does not perform OCR or infer table structure from images.</p>
         </div>
         <div class="sr-card">
             <h2>Stored staff documents</h2>
             <?php if (!$documents): ?>
                 <div class="sr-empty">No PDFs have been uploaded.</div>
             <?php else: ?>
-                <ul class="sr-doclist" style="margin-top:8px">
+                <ul class="sr-doclist sr-doclist--spaced">
                     <?php foreach ($documents as $document): ?>
                         <li>
-                            <div style="min-width:0"><p style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px"><?= e($document["original_name"]) ?></p><p class="sr-muted">Uploaded by <?= e($document["uploader_name"]) ?> · <?= e(sr_date($document["created_at"])) ?></p></div>
+                            <div class="sr-document-wrap"><p class="sr-document-name"><?= e($document["original_name"]) ?></p><p class="sr-muted">Uploaded by <?= e($document["uploader_name"]) ?> · <?= e(sr_date($document["created_at"])) ?></p></div>
                             <a class="sr-linka" href="?download_pdf=<?= (int)$document["id"] ?>">Download PDF</a>
                         </li>
                     <?php endforeach; ?>
@@ -998,7 +999,7 @@ sr_head("Admin dashboard | LOOPLY");
     </div>
     <div class="sr-panel" data-panel="users">
     <section id="users" class="sr-card sr-section">
-        <div class="sr-head" style="margin-bottom:16px">
+        <div class="sr-head sr-head--spacious">
             <div><h2>User account management</h2><p class="sr-sub">Create accounts, edit account details and access roles, or delete accounts with no related website history. Administrator accounts are protected.</p></div>
         </div>
         <form method="post" class="sr-formpanel sr-formgrid">
@@ -1011,21 +1012,21 @@ sr_head("Admin dashboard | LOOPLY");
             <div><label for="new_user_faculty" class="sr-label">Faculty</label><select id="new_user_faculty" name="faculty" class="sr-input"><option value="">Select a faculty (optional)</option><?php foreach ($facultyMajors as $facultyOption => $majorOptions): ?><option value="<?= e($facultyOption) ?>"><?= e($facultyOption) ?></option><?php endforeach; ?></select></div>
             <div><label for="new_user_major" class="sr-label">Major</label><select id="new_user_major" name="major" class="sr-input" disabled><option value="">Select a major (optional)</option></select></div>
             <label class="sr-check"><input type="checkbox" name="is_verified" value="1">Mark as verified</label>
-            <div><button class="sr-btn sr-save" style="width:100%">Create account</button></div>
+            <div><button class="sr-btn sr-save sr-btn--full">Create account</button></div>
         </form>
         <div class="sr-scroll">
-            <table class="sr-table" style="min-width:1250px">
+            <table class="sr-table sr-table--1250">
                 <thead><tr><th>ID</th><th>Name / email</th><th>Role</th><th>Faculty</th><th>Major</th><th>Verified</th><th>Suspended</th><th>Joined / actions</th></tr></thead>
                 <tbody>
                 <?php foreach ($users as $row): ?>
                     <?php $protectedAccount = $row["role"] === "admin" || (int)$row["id"] === (int)$user["id"]; ?>
                     <tr>
-                        <td>#<?= (int)$row["id"] ?><?= $protectedAccount ? '<span class="sr-muted" style="display:block">Protected administrator</span>' : "" ?></td>
+                        <td>#<?= (int)$row["id"] ?><?= $protectedAccount ? '<span class="sr-muted sr-display-block">Protected administrator</span>' : "" ?></td>
                         <td>
                             <?php if ($protectedAccount): ?>
                                 <strong><?= e($row["full_name"]) ?></strong><div class="sr-muted"><?= e($row["email"]) ?></div>
                             <?php else: ?>
-                                <form id="user-edit-<?= (int)$row["id"] ?>" method="post" style="display:grid;gap:8px">
+                                <form id="user-edit-<?= (int)$row["id"] ?>" method="post" class="sr-account-edit-form">
                                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="action" value="update_user">
                                     <input type="hidden" name="user_id" value="<?= (int)$row["id"] ?>">
@@ -1047,14 +1048,14 @@ sr_head("Admin dashboard | LOOPLY");
                         </td>
                         <td><?php if ($protectedAccount): ?><?= e($row["faculty"] ?? "") ?><?php else: ?>
                             <?php $facultySelectId = "user-faculty-" . (int)$row["id"]; $majorSelectId = "user-major-" . (int)$row["id"]; $rowFaculty = (string)($row["faculty"] ?? ""); $rowMajor = (string)($row["major"] ?? ""); ?>
-                            <select id="<?= e($facultySelectId) ?>" form="user-edit-<?= (int)$row["id"] ?>" name="faculty" aria-label="Faculty" data-major-select="<?= e($majorSelectId) ?>" data-original-faculty="<?= e($rowFaculty) ?>" class="sr-select sm" style="width:224px">
+                            <select id="<?= e($facultySelectId) ?>" form="user-edit-<?= (int)$row["id"] ?>" name="faculty" aria-label="Faculty" data-major-select="<?= e($majorSelectId) ?>" data-original-faculty="<?= e($rowFaculty) ?>" class="sr-select sm sr-select--faculty">
                                 <option value="">Select a faculty (optional)</option>
                                 <?php foreach ($facultyMajors as $facultyOption => $majorOptions): ?><option value="<?= e($facultyOption) ?>" <?= $rowFaculty === $facultyOption ? "selected" : "" ?>><?= e($facultyOption) ?></option><?php endforeach; ?>
                                 <?php if ($rowFaculty !== "" && !isset($facultyMajors[$rowFaculty])): ?><option value="<?= e($rowFaculty) ?>" selected><?= e($rowFaculty) ?> (existing value)</option><?php endif; ?>
                             </select>
                         <?php endif; ?></td>
                         <td><?php if ($protectedAccount): ?><?= e($row["major"] ?? "") ?><?php else: ?>
-                            <select id="<?= e($majorSelectId) ?>" form="user-edit-<?= (int)$row["id"] ?>" name="major" aria-label="Major" data-original-major="<?= e($rowMajor) ?>" class="sr-select sm" style="width:192px">
+                            <select id="<?= e($majorSelectId) ?>" form="user-edit-<?= (int)$row["id"] ?>" name="major" aria-label="Major" data-original-major="<?= e($rowMajor) ?>" class="sr-select sm sr-select--major">
                                 <option value="">Select a major (optional)</option>
                                 <?php foreach ($facultyMajors[$rowFaculty] ?? [] as $majorOption): ?><option value="<?= e($majorOption) ?>" <?= $rowMajor === $majorOption ? "selected" : "" ?>><?= e($majorOption) ?></option><?php endforeach; ?>
                                 <?php if ($rowMajor !== "" && !in_array($rowMajor, $facultyMajors[$rowFaculty] ?? [], true)): ?><option value="<?= e($rowMajor) ?>" selected><?= e($rowMajor) ?> (existing value)</option><?php endif; ?>
@@ -1064,18 +1065,18 @@ sr_head("Admin dashboard | LOOPLY");
                             <?php if ($protectedAccount): ?>
                                 <?= (int)$row["is_verified"] ? "Yes" : "No" ?>
                             <?php else: ?>
-                                <label style="display:flex;align-items:center;gap:8px"><input form="user-edit-<?= (int)$row["id"] ?>" type="checkbox" name="is_verified" value="1" <?= (int)$row["is_verified"] ? "checked" : "" ?>><span class="sr-sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Verified</span><?= (int)$row["is_verified"] ? "Yes" : "No" ?></label>
+                                <label class="sr-checkbox-row"><input form="user-edit-<?= (int)$row["id"] ?>" type="checkbox" name="is_verified" value="1" <?= (int)$row["is_verified"] ? "checked" : "" ?>><span class="sr-sr-only">Verified</span><?= (int)$row["is_verified"] ? "Yes" : "No" ?></label>
                             <?php endif; ?>
                         </td>
                         <td>
                             <?php if ($protectedAccount): ?>
                                 <?= (int)$row["is_blocked"] ? "Yes" : "No" ?>
                             <?php else: ?>
-                                <label style="display:flex;align-items:center;gap:8px"><input form="user-edit-<?= (int)$row["id"] ?>" type="checkbox" name="is_blocked" value="1" <?= (int)$row["is_blocked"] ? "checked" : "" ?>><span class="sr-sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Suspended</span><?= (int)$row["is_blocked"] ? "Yes" : "No" ?></label>
+                                <label class="sr-checkbox-row"><input form="user-edit-<?= (int)$row["id"] ?>" type="checkbox" name="is_blocked" value="1" <?= (int)$row["is_blocked"] ? "checked" : "" ?>><span class="sr-sr-only">Suspended</span><?= (int)$row["is_blocked"] ? "Yes" : "No" ?></label>
                             <?php endif; ?>
                         </td>
                         <td>
-                            <div class="sr-date" style="margin-bottom:8px"><?= e(sr_date($row["created_at"])) ?></div>
+                            <div class="sr-date sr-date--spaced"><?= e(sr_date($row["created_at"])) ?></div>
                             <?php if (!$protectedAccount): ?>
                                 <div class="sr-btnrow">
                                     <button form="user-edit-<?= (int)$row["id"] ?>" class="sr-btn sr-save">Save</button>
@@ -1099,7 +1100,7 @@ sr_head("Admin dashboard | LOOPLY");
     <div class="sr-panel" data-panel="products">
     <section id="products" class="sr-card sr-section">
         <div class="sr-head"><div><h2>Product listings</h2><div class="sr-sub">Latest 50</div></div></div>
-        <div class="sr-scroll"><table class="sr-table" style="min-width:850px">
+        <div class="sr-scroll"><table class="sr-table sr-table--850">
             <thead><tr><th>ID / product</th><th>Seller</th><th>Category</th><th>Price</th><th>Status</th><th>Moderation</th><th>Created</th></tr></thead>
             <tbody><?php foreach ($products as $row): ?>
                 <?php
@@ -1109,7 +1110,7 @@ sr_head("Admin dashboard | LOOPLY");
                     <td>#<?= (int)$row["id"] ?> · <?= e($row["name"]) ?></td>
                     <td><?= e($row["seller_name"]) ?></td>
                     <td><?= e($row["category"]) ?></td>
-                    <td style="white-space:nowrap">Rp <?= number_format((float)$row["price"], 0, ",", ".") ?></td>
+                    <td class="sr-nowrap">Rp <?= number_format((float)$row["price"], 0, ",", ".") ?></td>
                     <td><span class="sr-badge <?= (int)$row["is_sold"] ? "sr-sold" : "sr-available" ?>"><?= (int)$row["is_sold"] ? "Sold" : "Available" ?></span></td>
                     <td><?php if ($moderationLabel !== ""): ?><span class="sr-badge sr-<?= e(strtolower($moderationLabel)) ?>"><?= e($moderationLabel) ?></span><?php else: ?><span class="sr-muted">—</span><?php endif; ?></td>
                     <td class="sr-date"><?= e(sr_date($row["created_at"])) ?></td>
@@ -1121,23 +1122,23 @@ sr_head("Admin dashboard | LOOPLY");
     </div>
     <div class="sr-panel" data-panel="transactions">
     <section id="transactions" class="sr-card sr-section">
-        <div class="sr-head" style="margin-bottom:6px">
+        <div class="sr-head sr-head--tightest">
             <div><h2>Transactions by month</h2><p class="sr-sub">Monthly totals use the transaction creation date. Completed amounts are shown separately from total order amounts.</p></div>
         </div>
         <?php if (!$monthlyTransactions): ?>
             <div class="sr-empty">No transaction data is available.</div>
         <?php else: ?>
             <div class="sr-scroll">
-                <table class="sr-table" style="min-width:850px">
+                <table class="sr-table sr-table--850">
                     <thead><tr><th>Month</th><th>Transactions</th><th>Total order amount</th><th>Completed</th><th>Completed amount</th><th>Pending</th><th>Paid</th><th>Cancelled</th></tr></thead>
                     <tbody>
                     <?php foreach ($monthlyTransactions as $row): ?>
                         <tr>
-                            <td style="font-weight:700"><?= e($row["transaction_month"]) ?></td>
+                            <td class="sr-bold"><?= e($row["transaction_month"]) ?></td>
                             <td><?= number_format((int)$row["transaction_count"]) ?></td>
-                            <td style="white-space:nowrap">Rp <?= number_format((float)$row["total_amount"], 0, ",", ".") ?></td>
+                            <td class="sr-nowrap">Rp <?= number_format((float)$row["total_amount"], 0, ",", ".") ?></td>
                             <td><?= number_format((int)$row["completed_count"]) ?></td>
-                            <td style="white-space:nowrap">Rp <?= number_format((float)$row["completed_amount"], 0, ",", ".") ?></td>
+                            <td class="sr-nowrap">Rp <?= number_format((float)$row["completed_amount"], 0, ",", ".") ?></td>
                             <td><?= number_format((int)$row["pending_count"]) ?></td>
                             <td><?= number_format((int)$row["paid_count"]) ?></td>
                             <td><?= number_format((int)$row["cancelled_count"]) ?></td>
@@ -1147,15 +1148,15 @@ sr_head("Admin dashboard | LOOPLY");
                 </table>
             </div>
         <?php endif; ?>
-        <h3>Recent transactions <span class="sr-muted" style="font-weight:400">(latest 50)</span></h3>
-        <div class="sr-scroll"><table class="sr-table" style="min-width:800px">
+        <h3>Recent transactions <span class="sr-muted sr-normal">(latest 50)</span></h3>
+        <div class="sr-scroll"><table class="sr-table sr-table--800">
             <thead><tr><th>ID / product</th><th>Buyer</th><th>Seller</th><th>Amount</th><th>Payment</th><th>Status</th><th>Created</th></tr></thead>
             <tbody><?php foreach ($transactions as $row): ?>
                 <tr>
                     <td>#<?= (int)$row["id"] ?> · <?= e($row["product_name"]) ?></td>
                     <td><?= e($row["buyer_name"]) ?></td>
                     <td><?= e($row["seller_name"]) ?></td>
-                    <td style="white-space:nowrap">Rp <?= number_format((float)$row["amount"], 0, ",", ".") ?></td>
+                    <td class="sr-nowrap">Rp <?= number_format((float)$row["amount"], 0, ",", ".") ?></td>
                     <td><?= e($row["payment_type"]) ?></td>
                     <td><span class="sr-badge sr-<?= e(strtolower((string)$row["payment_status"])) ?>"><?= e($row["payment_status"]) ?></span></td>
                     <td class="sr-date"><?= e(sr_date($row["created_at"])) ?></td>
@@ -1168,14 +1169,14 @@ sr_head("Admin dashboard | LOOPLY");
     <div class="sr-panel" data-panel="reviews">
     <section id="reviews" class="sr-card sr-section">
         <div class="sr-head"><div><h2>Reviews</h2><div class="sr-sub">Latest 50</div></div></div>
-        <div class="sr-scroll"><table class="sr-table" style="min-width:700px">
+        <div class="sr-scroll"><table class="sr-table sr-table--700">
             <thead><tr><th>ID</th><th>Reviewer</th><th>Seller</th><th>Rating</th><th>Comment</th><th>Created</th></tr></thead>
             <tbody><?php foreach ($reviews as $row): ?>
                 <tr>
                     <td>#<?= (int)$row["id"] ?></td>
                     <td><?= e($row["reviewer_name"]) ?></td>
                     <td><?= e($row["reviewee_name"]) ?></td>
-                    <td style="white-space:nowrap">⭐ <?= (int)$row["rating"] ?>/5</td>
+                    <td class="sr-nowrap">⭐ <?= (int)$row["rating"] ?>/5</td>
                     <td class="sr-truncate"><?= e($row["comment"] ?: "—") ?></td>
                     <td class="sr-date"><?= e(sr_date($row["created_at"])) ?></td>
                 </tr>
@@ -1184,8 +1185,8 @@ sr_head("Admin dashboard | LOOPLY");
     </section>
 </div>
 </main>
-<?php sr_modal_and_scripts(); ?>
-<script>
+<?php sr_modal_and_scripts($cspNonce); ?>
+<script nonce="<?= e($cspNonce) ?>">
 (function () {
     // Tab section dashboard admin: satu file PHP, tampil satu section per tab
     var links = document.querySelectorAll("[data-tab]");

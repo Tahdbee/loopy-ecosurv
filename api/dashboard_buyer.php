@@ -152,7 +152,7 @@ foreach ($transactionRows as $transactionRow) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buyer Dashboard | LOOPLY</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= e(asset_url("assets/css/tailwind.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
 </head>
 <body class="bg-slate-50">
@@ -160,14 +160,14 @@ foreach ($transactionRows as $transactionRow) {
 <?php if ($paymentSuccessNotice): ?>
     <div id="paymentSuccessModal" class="payment-success-overlay" role="dialog" aria-modal="true" aria-labelledby="paymentSuccessTitle">
         <section class="payment-success-card">
-            <button type="button" class="payment-success-close" aria-label="Close payment confirmation" onclick="closePaymentSuccess()">&times;</button>
+            <button type="button" class="payment-success-close" aria-label="Close payment confirmation" data-payment-success-close>&times;</button>
             <div class="completion-check" role="img" aria-label="Payment confirmed">
                 <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27.5 22 35l16-18" /></svg>
             </div>
             <p class="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Seller verified your payment</p>
             <h1 id="paymentSuccessTitle" class="mt-2 text-2xl font-bold text-slate-900">Payment confirmed!</h1>
             <p class="mt-2 text-sm leading-6 text-slate-600">Your QR payment for <strong><?= e($paymentSuccessNotice["product_name"]) ?></strong> has been verified. Your next step is to rate the seller.</p>
-            <a href="#buyer-transaction-<?= (int)$paymentSuccessNotice["id"] ?>" onclick="closePaymentSuccess()" class="completion-primary mt-5 inline-flex items-center justify-center rounded-xl px-5 py-3 font-semibold text-white">Continue to review <span aria-hidden="true" class="ml-2">&rarr;</span></a>
+            <a href="#buyer-transaction-<?= (int)$paymentSuccessNotice["id"] ?>" data-payment-success-close class="completion-primary mt-5 inline-flex items-center justify-center rounded-xl px-5 py-3 font-semibold text-white">Continue to review <span aria-hidden="true" class="ml-2">&rarr;</span></a>
         </section>
     </div>
 <?php endif; ?>
@@ -271,11 +271,15 @@ foreach ($transactionRows as $transactionRow) {
         </table>
     </div>
 </main>
-<script>
+<script nonce="<?= e($cspNonce) ?>">
 function closePaymentSuccess() {
     const modal = document.getElementById("paymentSuccessModal");
     if (modal) modal.remove();
 }
+
+document.querySelectorAll("[data-payment-success-close]").forEach((control) => {
+    control.addEventListener("click", closePaymentSuccess);
+});
 
 const paymentTransactionsToWatch = <?= json_encode($paymentTransactionsToWatch, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 if (paymentTransactionsToWatch.length > 0) {

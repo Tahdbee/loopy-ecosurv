@@ -5,7 +5,7 @@
         <p>&copy; <?= date("Y") ?> LOOPLY</p>
     </div>
 </footer>
-<script>
+<script nonce="<?= e($cspNonce) ?>">
 if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const siteRevealTargets = document.querySelectorAll(
         "main > section:not(.scroll-reveal), main > article:not(.scroll-reveal), main > div.bg-white:not(.scroll-reveal), main > div.rounded-2xl:not(.scroll-reveal), main aside.bg-white:not(.scroll-reveal), main .product-card:not(.scroll-reveal)"
@@ -21,7 +21,7 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 
     siteRevealTargets.forEach((target, index) => {
         target.classList.add("site-reveal");
-        target.style.setProperty("--site-reveal-delay", `${(index % 5) * 55}ms`);
+        target.classList.add(`site-reveal-delay-${index % 5}`);
         siteRevealObserver.observe(target);
     });
 }

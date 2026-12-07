@@ -95,7 +95,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transaction | LOOPLY</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= e(asset_url("assets/css/tailwind.css")) ?>">
     <link rel="stylesheet" href="<?= e(asset_url("assets/css/app.css")) ?>">
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -122,7 +122,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
             <div>
                 <label class="text-sm font-medium" for="paymentType">Payment Type</label>
-                <select name="payment_type" class="mt-1 w-full border rounded-xl px-3 py-2" id="paymentType" onchange="toggleMethod()">
+                <select name="payment_type" class="mt-1 w-full border rounded-xl px-3 py-2" id="paymentType">
                     <?php if ($hasSellerOnlinePayment): ?>
                         <option value="online" <?= $selectedPaymentType === "online" ? "selected" : "" ?>>Seller digital payment<?= $hasSellerQr ? " (QRIS / bank / e-wallet)" : " (bank / e-wallet)" ?></option>
                     <?php endif; ?>
@@ -132,19 +132,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div id="paymentMethodWrap" class="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
                 After the seller accepts your order, their QRIS code and payment instructions will appear in your buyer dashboard. Pay the exact order total, upload your receipt, and wait for the seller to verify it.
             </div>
-            <div id="cashInfo" class="hidden rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
+            <div id="cashInfo" hidden class="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
                 After receiving cash at the meet-up, the seller uploads a receipt to complete the order.
             </div>
             <button class="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-xl py-2 font-semibold">Create Transaction</button>
         </form>
     </div>
 </main>
-<script>
+<script nonce="<?= e($cspNonce) ?>">
 function toggleMethod() {
     const isOnline = document.getElementById("paymentType").value === "online";
-    document.getElementById("paymentMethodWrap").style.display = isOnline ? "block" : "none";
-    document.getElementById("cashInfo").style.display = isOnline ? "none" : "block";
+    document.getElementById("paymentMethodWrap").hidden = !isOnline;
+    document.getElementById("cashInfo").hidden = isOnline;
 }
+document.getElementById("paymentType").addEventListener("change", toggleMethod);
 toggleMethod();
 </script>
 <?php include "includes/footer.php"; ?>

@@ -1,5 +1,6 @@
 <?php
-header("Content-Security-Policy: frame-ancestors 'self'");
+$cspNonce = base64_encode(random_bytes(18));
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'nonce-" . $cspNonce . "'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self'");
 header("X-Frame-Options: SAMEORIGIN");
 
 ini_set("session.cookie_httponly", "1");
@@ -94,8 +95,8 @@ function asset_url(string $path): string
     }
 
     $path = ltrim($path, "/");
-    if ($path === "assets/css/app.css") {
-        $stylesheetPath = PUBLIC_DIRECTORY . DIRECTORY_SEPARATOR . "assets" . DIRECTORY_SEPARATOR . "css" . DIRECTORY_SEPARATOR . "app.css";
+    if (strpos($path, "assets/css/") === 0) {
+        $stylesheetPath = PUBLIC_DIRECTORY . DIRECTORY_SEPARATOR . str_replace("/", DIRECTORY_SEPARATOR, $path);
         if (is_file($stylesheetPath)) {
             $path .= "?v=" . filemtime($stylesheetPath);
         }
