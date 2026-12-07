@@ -1,4 +1,7 @@
 <?php
+header("Content-Security-Policy: frame-ancestors 'self'");
+header("X-Frame-Options: SAMEORIGIN");
+
 ini_set("session.cookie_httponly", "1");
 ini_set("session.cookie_samesite", "Lax");
 ini_set("session.use_strict_mode", "1");
