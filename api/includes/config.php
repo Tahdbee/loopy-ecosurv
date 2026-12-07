@@ -1,5 +1,5 @@
 <?php
-header("Content-Security-Policy: frame-ancestors 'self'");
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'");
 header("X-Frame-Options: SAMEORIGIN");
 
 ini_set("session.cookie_httponly", "1");
